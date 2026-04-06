@@ -1,0 +1,57 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: kafka-email-demo
+
+  # ========================
+  # 📩 SMTP MAIL CONFIG
+  # ========================
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: {$SMTP_USERNAME}  # your email
+    password: {$SMTP_PASSWORD}  # app password
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+  # ========================
+  # 🟢 KAFKA CONFIG
+  # ========================
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    # -------- PRODUCER --------
+    producer:
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true   # avoid duplicate messages
+
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+    # -------- CONSUMER --------
+    consumer:
+      group-id: order-group
+      auto-offset-reset: earliest
+      enable-auto-commit: false   # manual control (best practice)
+
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+
+      properties:
+        spring.json.trusted.packages: "*"
+
+    # -------- LISTENER --------
+    listener:
+      ack-mode: manual   # for better reliability
+
+    # -------- TOPICS (CUSTOM) --------
+    template:
+      default-topic: order-topic
